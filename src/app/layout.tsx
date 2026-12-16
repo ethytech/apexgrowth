@@ -10,7 +10,10 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Apexgrowth | Build. Engage. Grow.",
+  title: {
+    default: "Apexgrowth | Build. Engage. Grow.",
+    template: "%s | Apexgrowth",
+  },
   description:
     "Creative digital solutions to help businesses build stronger brands, engage their audiences and grow online.",
 };
