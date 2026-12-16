@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export default function Home() {
   return (
-    <main className="py-20">
+    <div className="py-20">
       <Container className="flex flex-col gap-12">
         <SectionHeading
           badge="Design System"
@@ -38,6 +38,6 @@ export default function Home() {
           </Card>
         </div>
       </Container>
-    </main>
+    </div>
   );
 }
