@@ -14,6 +14,7 @@ import { InstagramIcon } from "@/components/layout/Footer";
 import { Card } from "@/components/ui/Card";
 import { BookingEditForm } from "@/components/admin/BookingEditForm";
 import { BookingManager } from "@/components/admin/BookingManager";
+import { BookingPayments } from "@/components/admin/BookingPayments";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -183,6 +184,8 @@ export default async function BookingDetailPage({
             date={booking.consultation_date}
             time={String(booking.consultation_time).slice(0, 5)}
           />
+
+          <BookingPayments bookingId={booking.id} total={Number(booking.total_price)} />
 
           <BookingEditForm
             id={booking.id}

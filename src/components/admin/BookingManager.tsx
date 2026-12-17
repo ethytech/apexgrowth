@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { bookingStatuses, paymentStatuses, statusLabel } from "@/lib/admin";
+import { bookingStatuses, statusLabel } from "@/lib/admin";
 import { cn } from "@/lib/utils";
 import { fieldClass } from "@/components/booking/Field";
 import { Button } from "@/components/ui/Button";
@@ -15,16 +16,15 @@ type Message = { type: "ok" | "error"; text: string } | null;
 type Props = {
   id: string;
   status: string;
-  paymentStatus: string;
+  paymentStatus?: string; // no longer used: payment status comes from recorded payments
   notes: string;
   date: string;
   time: string;
 };
 
-export function BookingManager({ id, status, paymentStatus, notes, date, time }: Props) {
+export function BookingManager({ id, status, notes, date, time }: Props) {
   const router = useRouter();
   const [currentStatus, setCurrentStatus] = useState(status);
-  const [currentPayment, setCurrentPayment] = useState(paymentStatus);
   const [noteText, setNoteText] = useState(notes);
   const [newDate, setNewDate] = useState(date);
   const [newTime, setNewTime] = useState(time);
@@ -65,14 +65,6 @@ export function BookingManager({ id, status, paymentStatus, notes, date, time }:
     if (next === currentStatus) return;
     if (await save({ status: next }, `Status set to ${statusLabel(next)}.`)) {
       setCurrentStatus(next);
-    }
-  }
-
-  async function changePayment(next: string) {
-    if (next === currentPayment) return;
-    const label = paymentStatuses.find((p) => p.value === next)?.label ?? next;
-    if (await save({ payment_status: next }, `Payment marked as ${label}.`)) {
-      setCurrentPayment(next);
     }
   }
 
@@ -149,47 +141,33 @@ export function BookingManager({ id, status, paymentStatus, notes, date, time }:
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="status" className="text-sm font-medium">
-            Status
-          </label>
-          <select
-            id="status"
-            value={currentStatus}
-            disabled={busy}
-            onChange={(e) => changeStatus(e.target.value)}
-            className={cn(fieldClass, "[color-scheme:dark]")}
+      <div className="flex flex-col gap-2">
+        <label htmlFor="status" className="text-sm font-medium">
+          Status
+        </label>
+        <select
+          id="status"
+          value={currentStatus}
+          disabled={busy}
+          onChange={(e) => changeStatus(e.target.value)}
+          className={cn(fieldClass, "[color-scheme:dark]")}
+        >
+          {bookingStatuses.map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-muted">
+          Payment status updates by itself when you{" "}
+          <Link
+            href={`/admin/finance?booking=${id}#record`}
+            className="underline underline-offset-4"
           >
-            {bookingStatuses.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="payment" className="text-sm font-medium">
-            Payment status
-          </label>
-          <select
-            id="payment"
-            value={currentPayment}
-            disabled={busy}
-            onChange={(e) => changePayment(e.target.value)}
-            className={cn(fieldClass, "[color-scheme:dark]")}
-          >
-            {paymentStatuses.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-          <p className="text-xs text-muted">
-            Only mark Paid after you have actually received the payment.
-          </p>
-        </div>
+            record a payment
+          </Link>
+          .
+        </p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -259,8 +237,8 @@ export function BookingManager({ id, status, paymentStatus, notes, date, time }:
         ) : (
           <div className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger/10 p-4">
             <p className="text-sm">
-              Delete this booking permanently? This cannot be undone. To keep a record,
-              use Cancelled or Rejected instead.
+              Delete this booking permanently? This cannot be undone. Recorded payments stay in
+              Finance. To keep a record of the booking, use Cancelled or Rejected instead.
             </p>
             <div className="flex gap-2">
               <Button

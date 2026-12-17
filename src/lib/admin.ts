@@ -146,6 +146,8 @@ export function describeActivity(
       return `${paymentKindLabel(String(d.kind))} of ${formatMoney(Number(d.amount))} recorded${entity ? ` for ${entity}` : ""}`;
     case "payment_deleted":
       return `${paymentKindLabel(String(d.kind))} of ${formatMoney(Number(d.amount))} removed${entity ? ` from ${entity}` : ""}`;
+    case "export_csv":
+      return `Exported ${entity ?? ""} CSV (${d.rows ?? 0} rows)`;
     case "project_created":
       return `Project "${ref}" created`;
     case "project_status_changed":
