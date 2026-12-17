@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 export type CategoryId = "social" | "website";
+export type BillingType = "weekly" | "project";
 export type DurationId = "one-week" | "four-weeks" | "custom" | "one-time";
 export type Channel = "instagram" | "email";
 
@@ -9,13 +10,6 @@ export type Category = {
   name: string;
   description: string;
   icon: LucideIcon;
-};
-
-export type CatalogService = {
-  id: string;
-  name: string;
-  summary: string;
-  category: CategoryId;
 };
 
 export type BookingPlan = {
@@ -27,6 +21,22 @@ export type BookingPlan = {
   fourWeeks?: number;
   oneTime?: number;
   startsAt?: boolean;
+};
+
+export type CatalogService = {
+  id: string;
+  name: string;
+  summary: string;
+  description: string;
+  imageUrl: string | null;
+  category: CategoryId;
+  billing: BillingType;
+  terms: string[];
+  plans: BookingPlan[];
+};
+
+export type BookingCatalog = {
+  services: CatalogService[];
 };
 
 export type DurationOption = {

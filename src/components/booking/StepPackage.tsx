@@ -1,24 +1,27 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { getDurations, getPlans, MAX_CUSTOM_WEEKS, MIN_CUSTOM_WEEKS } from "@/data/booking";
+import { getDurations, MAX_CUSTOM_WEEKS, MIN_CUSTOM_WEEKS } from "@/data/booking";
 import { getSelection } from "@/lib/booking";
 import { usd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { StepProps } from "@/types/booking";
+import { useCatalog } from "./CatalogContext";
 import { Field, fieldClass, inputA11y } from "./Field";
 import { OptionCard } from "./OptionCard";
 
 export function StepPackage({ form, errors, update }: StepProps) {
-  const { service, price } = getSelection(form);
-  const plans = getPlans(form.serviceId);
-  const durations = getDurations(form.category);
+  const catalog = useCatalog();
+  const { service, price } = getSelection(form, catalog);
 
   if (!service) {
     return (
       <p className="text-sm text-muted">Please go back and choose a service first.</p>
     );
   }
+
+  const plans = service.plans;
+  const durations = getDurations(service.billing);
 
   return (
     <div className="flex flex-col gap-8">
@@ -133,7 +136,7 @@ export function StepPackage({ form, errors, update }: StepProps) {
           </p>
         </div>
       )}
-      {form.category === "website" && (
+      {service.billing === "project" && (
         <p className="text-xs text-muted">
           Domain, hosting and paid third-party costs are separate, where applicable.
         </p>

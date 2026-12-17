@@ -1,6 +1,7 @@
 import { getSelection } from "@/lib/booking";
 import type { BookingForm } from "@/types/booking";
 import { Card } from "@/components/ui/Card";
+import { useCatalog } from "./CatalogContext";
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -18,7 +19,8 @@ export function SummaryCard({
   form: BookingForm;
   compact?: boolean;
 }) {
-  const { service, plan, duration, price } = getSelection(form);
+const catalog = useCatalog();
+const { service, plan, duration, price } = getSelection(form, catalog);
 
   if (compact) {
     if (!service) return null;

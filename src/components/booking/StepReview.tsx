@@ -9,6 +9,7 @@ import {
   normalizeUrl,
 } from "@/lib/booking";
 import type { StepProps } from "@/types/booking";
+import { useCatalog } from "./CatalogContext";
 
 function Section({
   title,
@@ -51,7 +52,8 @@ export function StepReview({
   update,
   onEdit,
 }: StepProps & { onEdit: (step: number) => void }) {
-  const { category, service, plan, duration, price } = getSelection(form);
+  const catalog = useCatalog();
+const { category, service, plan, duration, price } = getSelection(form, catalog);
   const site = normalizeUrl(form.website);
 
   return (

@@ -9,6 +9,7 @@ import type { BookingForm, Channel } from "@/types/booking";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { InstagramIcon } from "@/components/layout/Footer";
+import { useCatalog } from "./CatalogContext";
 import { fieldClass } from "./Field";
 
 const primaryLink =
@@ -55,8 +56,9 @@ export function Confirmation({
 }) {
   const [tab, setTab] = useState<Channel>(form.channel === "email" ? "email" : "instagram");
 
-  const instagramMessage = buildInstagramMessage(form, reference);
-  const email = buildEmailMessage(form, reference);
+  const catalog = useCatalog();
+const instagramMessage = buildInstagramMessage(form, reference, catalog);
+const email = buildEmailMessage(form, reference, catalog);
   const mailto = `mailto:${siteConfig.email}?subject=${encodeURIComponent(
     email.subject
   )}&body=${encodeURIComponent(email.body)}`;

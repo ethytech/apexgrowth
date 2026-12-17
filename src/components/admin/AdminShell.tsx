@@ -7,6 +7,7 @@ import {
   Briefcase,
   CalendarDays,
   ExternalLink,
+  Layers,
   LayoutDashboard,
   Menu,
   TrendingUp,
@@ -23,6 +24,7 @@ const items = [
   { label: "Bookings", href: "/admin/bookings", icon: CalendarDays },
   { label: "Clients", href: "/admin/clients", icon: Users },
   { label: "Projects", href: "/admin/projects", icon: Briefcase },
+  { label: "Services", href: "/admin/services", icon: Layers },
   { label: "Finance", href: "/admin/finance", icon: Wallet },
   { label: "Reports", href: "/admin/reports", icon: TrendingUp },
 ];

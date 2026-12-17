@@ -146,6 +146,20 @@ export function describeActivity(
       return `${paymentKindLabel(String(d.kind))} of ${formatMoney(Number(d.amount))} recorded${entity ? ` for ${entity}` : ""}`;
     case "payment_deleted":
       return `${paymentKindLabel(String(d.kind))} of ${formatMoney(Number(d.amount))} removed${entity ? ` from ${entity}` : ""}`;
+        case "service_created":
+      return `Service "${ref}" created`;
+    case "service_deleted":
+      return `Service "${ref}" deleted`;
+    case "service_active_changed":
+      return `Service "${ref}" ${d.to === "active" ? "activated" : "deactivated"}`;
+    case "package_created":
+      return `Package "${d.service ?? ""} / ${ref}" created`;
+    case "package_deleted":
+      return `Package "${d.service ?? ""} / ${ref}" deleted`;
+    case "package_active_changed":
+      return `Package "${d.service ?? ""} / ${ref}" ${d.to === "active" ? "activated" : "deactivated"}`;
+    case "package_price_changed":
+      return `Price of "${d.service ?? ""} / ${ref}": ${d.from} → ${d.to}`;
     case "export_csv":
       return `Exported ${entity ?? ""} CSV (${d.rows ?? 0} rows)`;
     case "project_created":

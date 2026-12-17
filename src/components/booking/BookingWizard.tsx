@@ -3,18 +3,20 @@
 import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { catalogServices, getPlans } from "@/data/booking";
+import { bookableCatalog, loadCatalog } from "@/lib/catalog";
 import {
   cleanInstagram,
   detectTimezone,
   emptyForm,
+  getSelection,
   normalizeUrl,
   validateStep,
 } from "@/lib/booking";
 import { createClient } from "@/lib/supabase/client";
-import type { BookingForm, FormErrors } from "@/types/booking";
+import type { BookingCatalog, BookingForm, FormErrors } from "@/types/booking";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { CatalogProvider } from "./CatalogContext";
 import { Confirmation } from "./Confirmation";
 import { ProgressSteps } from "./ProgressSteps";
 import { StepConsultation } from "./StepConsultation";
@@ -32,16 +34,20 @@ function freshForm(): BookingForm {
 }
 
 // Links from the pricing pages look like /booking?service=engagement&plan=growth
-function initialState(serviceParam: string | null, planParam: string | null) {
+function initialState(
+  serviceParam: string | null,
+  planParam: string | null,
+  catalog: BookingCatalog
+) {
   const form = freshForm();
   let step = 0;
 
-  const service = catalogServices.find((s) => s.id === serviceParam);
+  const service = catalog.services.find((s) => s.id === serviceParam);
   if (service) {
     form.category = service.category;
     form.serviceId = service.id;
-    if (service.category === "website") form.duration = "one-time";
-    const plan = getPlans(service.id).find((p) => p.id === planParam);
+    if (service.billing === "project") form.duration = "one-time";
+    const plan = service.plans.find((p) => p.id === planParam);
     if (plan) form.planId = plan.id;
     step = 1;
   }
@@ -55,13 +61,17 @@ function saveErrorMessage(message?: string) {
   if (message?.includes("invalid_date")) {
     return "That consultation date is no longer available. Please go back and choose another date.";
   }
+  if (message?.includes("invalid_service") || message?.includes("invalid_package")) {
+    return "That service or package is no longer available. Please refresh the page and choose again.";
+  }
   return "We could not save your request right now. Please try again in a moment, or contact us directly on Instagram or by email.";
 }
 
-export function BookingWizard() {
+export function BookingWizard({ catalog: initialCatalog }: { catalog: BookingCatalog }) {
   const params = useSearchParams();
+  const [catalog, setCatalog] = useState(initialCatalog);
   const [initial] = useState(() =>
-    initialState(params.get("service"), params.get("plan"))
+    initialState(params.get("service"), params.get("plan"), initialCatalog)
   );
 
   const [form, setForm] = useState<BookingForm>(initial.form);
@@ -115,7 +125,40 @@ export function BookingWizard() {
     setSubmitting(true);
     setSubmitError("");
 
-    const { data, error } = await createClient().rpc("submit_booking", {
+    const supabase = createClient();
+
+    // Make sure the prices on screen are still current
+    const latest = await loadCatalog(supabase);
+    if (!latest.error) {
+      const fresh = bookableCatalog(latest.catalog);
+      const before = getSelection(form, catalog);
+      const after = getSelection(form, fresh);
+      setCatalog(fresh);
+
+      if (!after.service || !after.plan || !after.price) {
+        setSubmitting(false);
+        if (!after.service) {
+          setForm((prev) => ({ ...prev, category: "", serviceId: "", planId: "", duration: "" }));
+          setStep(0);
+        } else {
+          setForm((prev) => ({ ...prev, planId: "" }));
+          setStep(1);
+        }
+        setSubmitError("That service or package is no longer available. Please choose again.");
+        scrollToTop();
+        return;
+      }
+
+      if (before.price?.amount !== after.price.amount) {
+        setSubmitting(false);
+        setSubmitError(
+          `Our prices were just updated. The total is now ${after.price.display}. Please review it and submit again.`
+        );
+        return;
+      }
+    }
+
+    const { data, error } = await supabase.rpc("submit_booking", {
       p_service: form.serviceId,
       p_package: form.planId,
       p_duration: form.duration,
@@ -154,79 +197,83 @@ export function BookingWizard() {
 
   if (reference) {
     return (
-      <div ref={topRef} className="scroll-mt-24">
-        <Confirmation form={form} reference={reference} onReset={reset} />
-      </div>
+      <CatalogProvider catalog={catalog}>
+        <div ref={topRef} className="scroll-mt-24">
+          <Confirmation form={form} reference={reference} onReset={reset} />
+        </div>
+      </CatalogProvider>
     );
   }
 
   const stepProps = { form, errors, update };
 
   return (
-    <div ref={topRef} className="scroll-mt-24">
-      <ProgressSteps steps={STEP_LABELS} current={step} />
-      <p className="sr-only" aria-live="polite">
-        Step {step + 1} of {STEP_LABELS.length}: {STEP_LABELS[step]}
-      </p>
+    <CatalogProvider catalog={catalog}>
+      <div ref={topRef} className="scroll-mt-24">
+        <ProgressSteps steps={STEP_LABELS} current={step} />
+        <p className="sr-only" aria-live="polite">
+          Step {step + 1} of {STEP_LABELS.length}: {STEP_LABELS[step]}
+        </p>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <form
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (step === LAST_STEP) void submit();
-            else next();
-          }}
-          className="flex flex-col gap-4"
-        >
-          <div className="lg:hidden">
-            <SummaryCard form={form} compact />
-          </div>
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem]">
+          <form
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (step === LAST_STEP) void submit();
+              else next();
+            }}
+            className="flex flex-col gap-4"
+          >
+            <div className="lg:hidden">
+              <SummaryCard form={form} compact />
+            </div>
 
-          <Card className="p-6 sm:p-8">
-            {step === 0 && <StepService {...stepProps} />}
-            {step === 1 && <StepPackage {...stepProps} />}
-            {step === 2 && <StepDetails {...stepProps} />}
-            {step === 3 && <StepConsultation {...stepProps} />}
-            {step === 4 && <StepReview {...stepProps} onEdit={goTo} />}
-          </Card>
+            <Card className="p-6 sm:p-8">
+              {step === 0 && <StepService {...stepProps} />}
+              {step === 1 && <StepPackage {...stepProps} />}
+              {step === 2 && <StepDetails {...stepProps} />}
+              {step === 3 && <StepConsultation {...stepProps} />}
+              {step === 4 && <StepReview {...stepProps} onEdit={goTo} />}
+            </Card>
 
-          {submitError && (
-            <p role="alert" className="text-sm text-danger">
-              {submitError}
-            </p>
-          )}
-
-          <div className="flex items-center justify-between gap-3">
-            {step > 0 ? (
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={submitting}
-                onClick={() => goTo(step - 1)}
-              >
-                <ArrowLeft className="h-4 w-4" /> Back
-              </Button>
-            ) : (
-              <span />
+            {submitError && (
+              <p role="alert" className="text-sm text-danger">
+                {submitError}
+              </p>
             )}
-            <Button type="submit" size="lg" disabled={submitting}>
-              {step === LAST_STEP
-                ? submitting
-                  ? "Submitting..."
-                  : "Submit Request"
-                : "Continue"}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </form>
 
-        <aside className="hidden lg:block">
-          <div className="sticky top-24">
-            <SummaryCard form={form} />
-          </div>
-        </aside>
+            <div className="flex items-center justify-between gap-3">
+              {step > 0 ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={submitting}
+                  onClick={() => goTo(step - 1)}
+                >
+                  <ArrowLeft className="h-4 w-4" /> Back
+                </Button>
+              ) : (
+                <span />
+              )}
+              <Button type="submit" size="lg" disabled={submitting}>
+                {step === LAST_STEP
+                  ? submitting
+                    ? "Submitting..."
+                    : "Submit Request"
+                  : "Continue"}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </form>
+
+          <aside className="hidden lg:block">
+            <div className="sticky top-24">
+              <SummaryCard form={form} />
+            </div>
+          </aside>
+        </div>
       </div>
-    </div>
+    </CatalogProvider>
   );
 }

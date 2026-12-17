@@ -1,13 +1,12 @@
 import {
-  catalogServices,
   categories,
   fallbackTimezones,
-  getPlans,
   MAX_CUSTOM_WEEKS,
   MIN_CUSTOM_WEEKS,
 } from "@/data/booking";
 import { usd } from "@/lib/format";
 import type {
+  BookingCatalog,
   BookingForm,
   BookingPlan,
   DurationId,
@@ -71,7 +70,7 @@ export function calculatePrice(
     customWeeks >= MIN_CUSTOM_WEEKS &&
     customWeeks <= MAX_CUSTOM_WEEKS
   ) {
-    const amount = plan.weekly * customWeeks;
+    const amount = Math.round(plan.weekly * customWeeks * 100) / 100;
     return {
       amount,
       display: usd(amount),
@@ -96,12 +95,10 @@ export function durationLabel(d: DurationId | "", weeks: number) {
   }
 }
 
-export function getSelection(form: BookingForm) {
+export function getSelection(form: BookingForm, catalog: BookingCatalog) {
   const category = categories.find((c) => c.id === form.category);
-  const service = catalogServices.find((s) => s.id === form.serviceId);
-  const plan = service
-    ? getPlans(service.id).find((p) => p.id === form.planId)
-    : undefined;
+  const service = catalog.services.find((s) => s.id === form.serviceId);
+  const plan = service?.plans.find((p) => p.id === form.planId);
   const duration = durationLabel(form.duration, form.customWeeks);
   const price = calculatePrice(plan, form.duration, form.customWeeks);
   return { category, service, plan, duration, price };
@@ -256,8 +253,12 @@ function priceText(price: ReturnType<typeof getSelection>["price"]) {
   return price ? `${price.display} USD` : "";
 }
 
-export function buildEmailMessage(f: BookingForm, reference: string) {
-  const { service, plan, duration, price } = getSelection(f);
+export function buildEmailMessage(
+  f: BookingForm,
+  reference: string,
+  catalog: BookingCatalog
+) {
+  const { service, plan, duration, price } = getSelection(f, catalog);
   const site = normalizeUrl(f.website);
 
   const subject = `Booking request ${reference}: ${service?.name} (${plan?.name})`;
@@ -296,8 +297,12 @@ export function buildEmailMessage(f: BookingForm, reference: string) {
   return { subject, body };
 }
 
-export function buildInstagramMessage(f: BookingForm, reference: string) {
-  const { service, plan, duration, price } = getSelection(f);
+export function buildInstagramMessage(
+  f: BookingForm,
+  reference: string,
+  catalog: BookingCatalog
+) {
+  const { service, plan, duration, price } = getSelection(f, catalog);
   const site = normalizeUrl(f.website);
 
   return [

@@ -1,12 +1,5 @@
 import { Code2, Share2 } from "lucide-react";
-import { socialServices, websitePlans } from "./pricing";
-import type {
-  BookingPlan,
-  CatalogService,
-  Category,
-  CategoryId,
-  DurationOption,
-} from "@/types/booking";
+import type { BillingType, Category, DurationOption } from "@/types/booking";
 
 export const MIN_CUSTOM_WEEKS = 2;
 export const MAX_CUSTOM_WEEKS = 26;
@@ -26,48 +19,7 @@ export const categories: Category[] = [
   },
 ];
 
-export const catalogServices: CatalogService[] = [
-  ...socialServices.map((s) => ({
-    id: s.id,
-    name: s.name,
-    summary: s.summary,
-    category: "social" as const,
-  })),
-  {
-    id: "website",
-    name: "Website Development",
-    summary: "A website built for your business, from simple to fully custom.",
-    category: "website" as const,
-  },
-];
-
-const plansByService: Record<string, BookingPlan[]> = {
-  website: websitePlans.map((p) => ({
-    id: p.id,
-    name: p.name,
-    features: p.features,
-    recommended: p.recommended,
-    oneTime: p.price,
-    startsAt: p.startsAt,
-  })),
-};
-
-for (const s of socialServices) {
-  plansByService[s.id] = s.plans.map((p) => ({
-    id: p.id,
-    name: p.name,
-    features: p.features,
-    recommended: p.recommended,
-    weekly: p.weekly,
-    fourWeeks: p.fourWeeks,
-  }));
-}
-
-export function getPlans(serviceId: string): BookingPlan[] {
-  return plansByService[serviceId] ?? [];
-}
-
-const socialDurations: DurationOption[] = [
+const weeklyDurations: DurationOption[] = [
   { id: "one-week", label: "One week", description: "Try a package for a single week." },
   { id: "four-weeks", label: "Four weeks", description: "A full 4-week block in one booking." },
   {
@@ -77,13 +29,13 @@ const socialDurations: DurationOption[] = [
   },
 ];
 
-const websiteDurations: DurationOption[] = [
+const projectDurations: DurationOption[] = [
   { id: "one-time", label: "One-time project", description: "Priced per project, not per week." },
 ];
 
-export function getDurations(category: CategoryId | ""): DurationOption[] {
-  if (category === "social") return socialDurations;
-  if (category === "website") return websiteDurations;
+export function getDurations(billing: BillingType | undefined): DurationOption[] {
+  if (billing === "weekly") return weeklyDurations;
+  if (billing === "project") return projectDurations;
   return [];
 }
 

@@ -1,26 +1,40 @@
 "use client";
 
-import { catalogServices, categories } from "@/data/booking";
+import { categories } from "@/data/booking";
 import type { CategoryId, StepProps } from "@/types/booking";
+import { useCatalog } from "./CatalogContext";
 import { OptionCard } from "./OptionCard";
 
 export function StepService({ form, errors, update }: StepProps) {
-  const services = catalogServices.filter((s) => s.category === form.category);
+  const catalog = useCatalog();
+
+  const availableCategories = categories.filter((c) =>
+    catalog.services.some((s) => s.category === c.id)
+  );
+  const services = catalog.services.filter((s) => s.category === form.category);
+  const selected = catalog.services.find((s) => s.id === form.serviceId);
+
+  function durationFor(billing: "weekly" | "project" | undefined) {
+    if (billing === "project") return "one-time" as const;
+    return form.duration === "one-time" ? ("" as const) : form.duration;
+  }
 
   function chooseCategory(id: CategoryId) {
     if (id === form.category) return;
-    const list = catalogServices.filter((s) => s.category === id);
+    const list = catalog.services.filter((s) => s.category === id);
+    const only = list.length === 1 ? list[0] : undefined;
     update({
       category: id,
-      serviceId: list.length === 1 ? list[0].id : "",
+      serviceId: only ? only.id : "",
       planId: "",
-      duration: id === "website" ? "one-time" : "",
+      duration: durationFor(only?.billing),
     });
   }
 
   function chooseService(id: string) {
     if (id === form.serviceId) return;
-    update({ serviceId: id, planId: "" });
+    const service = catalog.services.find((s) => s.id === id);
+    update({ serviceId: id, planId: "", duration: durationFor(service?.billing) });
   }
 
   return (
@@ -32,7 +46,7 @@ export function StepService({ form, errors, update }: StepProps) {
 
       <div className="flex flex-col gap-3">
         <div role="radiogroup" aria-label="Service category" className="grid gap-4 sm:grid-cols-2">
-          {categories.map(({ id, name, description, icon: Icon }) => (
+          {availableCategories.map(({ id, name, description, icon: Icon }) => (
             <OptionCard
               key={id}
               selected={form.category === id}
@@ -72,10 +86,10 @@ export function StepService({ form, errors, update }: StepProps) {
         </div>
       )}
 
-      {form.category === "website" && (
+      {selected?.billing === "project" && (
         <p className="rounded-xl border border-border bg-surface p-4 text-sm text-muted">
-          Website projects are priced per project, not per week. Extra functionality is
-          quoted separately.
+          This service is priced per project, not per week. Extra functionality is quoted
+          separately.
         </p>
       )}
     </div>
