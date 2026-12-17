@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { SignOutButton } from "@/components/admin/SignOutButton";
 
 function Notice({ title, text }: { title: string; text: string }) {
@@ -48,5 +49,14 @@ export default async function PanelLayout({
     );
   }
 
-  return <>{children}</>;
+  const { count } = await supabase
+    .from("bookings")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "new");
+
+  return (
+    <AdminShell email={user.email ?? ""} newBookings={count ?? 0}>
+      {children}
+    </AdminShell>
+  );
 }

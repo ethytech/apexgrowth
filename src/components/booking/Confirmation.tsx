@@ -66,11 +66,11 @@ export function Confirmation({
       <Card className="flex flex-col items-center gap-4 p-8 text-center">
         <CircleCheck className="h-10 w-10" />
         <h2 className="text-silver text-3xl font-semibold tracking-tight">
-          Your booking request is ready
+           Your booking request was received
         </h2>
         <p className="max-w-lg text-sm text-muted">
-          One last step: send your request to us below. It only reaches us when you send
-          the message, and it is not confirmed until we review and approve it.
+                    We saved your request. Send us the message below so we can reach you quickly.
+          Your booking is not confirmed until we review and approve it.
         </p>
         <div className="mt-2 flex flex-col items-center gap-3 rounded-xl border border-border bg-surface px-6 py-4">
           <p className="text-xs uppercase tracking-wider text-muted">Booking reference</p>
@@ -181,7 +181,7 @@ export function Confirmation({
       <Card className="bg-surface">
         <p className="mb-3 text-sm font-medium">What happens next</p>
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-muted">
-          <li>You send us your request using Instagram or email.</li>
+                <li>Your request is saved with us. Sending the message above helps us reply faster.</li>
           <li>We review it and reply on the channel you chose.</li>
           <li>
             Your booking is confirmed only after we approve it. Payment details are

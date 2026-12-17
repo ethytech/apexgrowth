@@ -4,7 +4,14 @@ import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { catalogServices, getPlans } from "@/data/booking";
-import { detectTimezone, emptyForm, generateReference, validateStep } from "@/lib/booking";
+import {
+  cleanInstagram,
+  detectTimezone,
+  emptyForm,
+  normalizeUrl,
+  validateStep,
+} from "@/lib/booking";
+import { createClient } from "@/lib/supabase/client";
 import type { BookingForm, FormErrors } from "@/types/booking";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -41,6 +48,16 @@ function initialState(serviceParam: string | null, planParam: string | null) {
   return { form, step };
 }
 
+function saveErrorMessage(message?: string) {
+  if (message?.includes("too_many_requests")) {
+    return "You have sent several requests recently. Please wait a while before sending another, or contact us directly on Instagram or by email.";
+  }
+  if (message?.includes("invalid_date")) {
+    return "That consultation date is no longer available. Please go back and choose another date.";
+  }
+  return "We could not save your request right now. Please try again in a moment, or contact us directly on Instagram or by email.";
+}
+
 export function BookingWizard() {
   const params = useSearchParams();
   const [initial] = useState(() =>
@@ -51,6 +68,8 @@ export function BookingWizard() {
   const [step, setStep] = useState(initial.step);
   const [errors, setErrors] = useState<FormErrors>({});
   const [reference, setReference] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const topRef = useRef<HTMLDivElement>(null);
 
   function scrollToTop() {
@@ -68,6 +87,7 @@ export function BookingWizard() {
 
   function goTo(target: number) {
     setErrors({});
+    setSubmitError("");
     setStep(target);
     scrollToTop();
   }
@@ -79,7 +99,9 @@ export function BookingWizard() {
     goTo(step + 1);
   }
 
-  function submit() {
+  async function submit() {
+    if (submitting) return;
+
     for (let s = 0; s <= LAST_STEP; s++) {
       const found = validateStep(s, form);
       if (Object.keys(found).length > 0) {
@@ -90,14 +112,41 @@ export function BookingWizard() {
       }
     }
 
-    // PHASE 4: save the booking to Supabase here, then show the confirmation.
-    setReference(generateReference());
+    setSubmitting(true);
+    setSubmitError("");
+
+    const { data, error } = await createClient().rpc("submit_booking", {
+      p_service: form.serviceId,
+      p_package: form.planId,
+      p_duration: form.duration,
+      p_custom_weeks: form.duration === "custom" ? form.customWeeks : null,
+      p_name: form.fullName.trim(),
+      p_email: form.email.trim(),
+      p_instagram: cleanInstagram(form.instagram),
+      p_business: form.businessName.trim(),
+      p_website: normalizeUrl(form.website) ?? "",
+      p_description: form.description.trim(),
+      p_date: form.date,
+      p_time: form.time,
+      p_timezone: form.timezone,
+      p_channel: form.channel,
+    });
+
+    setSubmitting(false);
+
+    if (error || typeof data !== "string") {
+      setSubmitError(saveErrorMessage(error?.message));
+      return;
+    }
+
+    setReference(data);
     scrollToTop();
   }
 
   function reset() {
     setForm(freshForm());
     setErrors({});
+    setSubmitError("");
     setStep(0);
     setReference(null);
     scrollToTop();
@@ -125,7 +174,7 @@ export function BookingWizard() {
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
-            if (step === LAST_STEP) submit();
+            if (step === LAST_STEP) void submit();
             else next();
           }}
           className="flex flex-col gap-4"
@@ -142,16 +191,31 @@ export function BookingWizard() {
             {step === 4 && <StepReview {...stepProps} onEdit={goTo} />}
           </Card>
 
+          {submitError && (
+            <p role="alert" className="text-sm text-danger">
+              {submitError}
+            </p>
+          )}
+
           <div className="flex items-center justify-between gap-3">
             {step > 0 ? (
-              <Button type="button" variant="secondary" onClick={() => goTo(step - 1)}>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={submitting}
+                onClick={() => goTo(step - 1)}
+              >
                 <ArrowLeft className="h-4 w-4" /> Back
               </Button>
             ) : (
               <span />
             )}
-            <Button type="submit" size="lg">
-              {step === LAST_STEP ? "Submit Request" : "Continue"}
+            <Button type="submit" size="lg" disabled={submitting}>
+              {step === LAST_STEP
+                ? submitting
+                  ? "Submitting..."
+                  : "Submit Request"
+                : "Continue"}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
