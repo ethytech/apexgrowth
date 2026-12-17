@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CalendarDays, ExternalLink, LayoutDashboard, Menu, X } from "lucide-react";
+import {
+  Briefcase,
+  CalendarDays,
+  ExternalLink,
+  LayoutDashboard,
+  Menu,
+  Users,
+  X,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/layout/Logo";
 import { SignOutButton } from "./SignOutButton";
@@ -11,6 +19,8 @@ import { SignOutButton } from "./SignOutButton";
 const items = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Bookings", href: "/admin/bookings", icon: CalendarDays },
+  { label: "Clients", href: "/admin/clients", icon: Users },
+  { label: "Projects", href: "/admin/projects", icon: Briefcase },
 ];
 
 export function AdminShell({

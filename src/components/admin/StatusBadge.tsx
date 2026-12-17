@@ -1,15 +1,31 @@
 import { cn } from "@/lib/utils";
-import { paymentLabel, paymentStyles, statusLabel, statusStyles } from "@/lib/admin";
+import {
+  paymentLabel,
+  paymentStyles,
+  projectLabel,
+  projectStyles,
+  statusLabel,
+  statusStyles,
+} from "@/lib/admin";
+
+type Kind = "booking" | "payment" | "project";
 
 export function StatusBadge({
   status,
   kind = "booking",
 }: {
   status: string;
-  kind?: "booking" | "payment";
+  kind?: Kind;
 }) {
-  const label = kind === "payment" ? paymentLabel(status) : statusLabel(status);
-  const styles = kind === "payment" ? paymentStyles : statusStyles;
+  const label =
+    kind === "payment"
+      ? paymentLabel(status)
+      : kind === "project"
+        ? projectLabel(status)
+        : statusLabel(status);
+
+  const styles =
+    kind === "payment" ? paymentStyles : kind === "project" ? projectStyles : statusStyles;
 
   return (
     <span
