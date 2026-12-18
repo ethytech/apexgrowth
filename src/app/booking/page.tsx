@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { bookableCatalog } from "@/lib/catalog";
+import { getSiteContent } from "@/lib/content";
 import { getPublicCatalog } from "@/lib/public-data";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -16,7 +17,10 @@ export const metadata: Metadata = {
 };
 
 export default async function BookingPage() {
-  const { catalog, error } = await getPublicCatalog();
+  const [{ catalog, error }, content] = await Promise.all([
+    getPublicCatalog(),
+    getSiteContent(),
+  ]);
   if (error) console.error("Could not load services:", error);
   const bookable = bookableCatalog(catalog);
 
@@ -37,7 +41,7 @@ export default async function BookingPage() {
                 <p className="text-center text-sm text-muted">Loading booking form...</p>
               }
             >
-              <BookingWizard catalog={bookable} />
+              <BookingWizard catalog={bookable} contact={content.contact} />
             </Suspense>
           </Container>
         </section>

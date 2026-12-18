@@ -14,6 +14,7 @@ import {
 } from "@/lib/booking";
 import { createClient } from "@/lib/supabase/client";
 import type { BookingCatalog, BookingForm, FormErrors } from "@/types/booking";
+import type { ContactInfo } from "@/types/content";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { CatalogProvider } from "./CatalogContext";
@@ -67,7 +68,13 @@ function saveErrorMessage(message?: string) {
   return "We could not save your request right now. Please try again in a moment, or contact us directly on Instagram or by email.";
 }
 
-export function BookingWizard({ catalog: initialCatalog }: { catalog: BookingCatalog }) {
+export function BookingWizard({
+  catalog: initialCatalog,
+  contact,
+}: {
+  catalog: BookingCatalog;
+  contact: ContactInfo;
+}) {
   const params = useSearchParams();
   const [catalog, setCatalog] = useState(initialCatalog);
   const [initial] = useState(() =>
@@ -199,7 +206,7 @@ export function BookingWizard({ catalog: initialCatalog }: { catalog: BookingCat
     return (
       <CatalogProvider catalog={catalog}>
         <div ref={topRef} className="scroll-mt-24">
-          <Confirmation form={form} reference={reference} onReset={reset} />
+<Confirmation form={form} reference={reference} contact={contact} onReset={reset} />
         </div>
       </CatalogProvider>
     );

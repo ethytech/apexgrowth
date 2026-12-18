@@ -82,7 +82,7 @@ export default async function ServicesAdminPage() {
       {rows.length === 0 ? (
         <Card className="p-10 text-center">
           <p className="font-medium">No services yet.</p>
-          <p className="mt-1 text-sm text-muted">Use "Add a service" above to create your first one.</p>
+          <p className="mt-1 text-sm text-muted">Use &quot;Add a service&quot; above to create your first one.</p>
         </Card>
       ) : (
         <Card className="overflow-hidden p-0">

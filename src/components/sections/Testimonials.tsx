@@ -1,10 +1,10 @@
 import { Quote } from "lucide-react";
-import { testimonials } from "@/data/home";
+import type { TestimonialItem } from "@/types/content";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-export function Testimonials() {
+export function Testimonials({ testimonials }: { testimonials: TestimonialItem[] }) {
   if (testimonials.length === 0) return null;
 
   return (
@@ -13,11 +13,11 @@ export function Testimonials() {
         <SectionHeading badge="Testimonials" title="What Clients Say" />
         <div className="grid gap-4 md:grid-cols-2">
           {testimonials.map((t) => (
-            <Card key={t.name}>
+            <Card key={t.id}>
               <Quote className="mb-3 h-5 w-5 text-muted" />
-              <p className="text-sm">{t.quote}</p>
-              <p className="mt-4 text-sm font-medium">{t.name}</p>
-              <p className="text-xs text-muted">{t.role}</p>
+              <p className="whitespace-pre-line text-sm">{t.quote}</p>
+              <p className="mt-4 text-sm font-medium">{t.authorName}</p>
+              {t.authorRole && <p className="text-xs text-muted">{t.authorRole}</p>}
             </Card>
           ))}
         </div>

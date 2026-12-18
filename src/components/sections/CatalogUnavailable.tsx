@@ -1,8 +1,10 @@
-import { siteConfig } from "@/data/site";
+import { getSiteContent } from "@/lib/content";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 
-export function CatalogUnavailable() {
+export async function CatalogUnavailable() {
+  const { contact } = await getSiteContent();
+
   return (
     <section className="py-16 sm:py-24">
       <Container>
@@ -11,8 +13,8 @@ export function CatalogUnavailable() {
           <p className="mt-2 text-sm text-muted">
             We could not load our services right now. Please try again in a moment, or contact
             us at{" "}
-            <a href={`mailto:${siteConfig.email}`} className="underline underline-offset-4">
-              {siteConfig.email}
+            <a href={`mailto:${contact.email}`} className="underline underline-offset-4">
+              {contact.email}
             </a>
             .
           </p>

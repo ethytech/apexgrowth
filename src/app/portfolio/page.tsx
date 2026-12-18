@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { projects } from "@/data/portfolio";
+import { getPublishedPortfolio } from "@/lib/content";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FinalCta } from "@/components/sections/FinalCta";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Portfolio",
   description: "A selection of website and brand projects by Apexgrowth.",
 };
 
-export default function PortfolioPage() {
+export default async function PortfolioPage() {
+  const { rows: projects } = await getPublishedPortfolio();
+
   return (
     <>
       <PageHeader
@@ -22,20 +26,18 @@ export default function PortfolioPage() {
       <section className="py-16 sm:py-24">
         <Container>
           {projects.length === 0 ? (
-            <p className="text-center text-muted">
-              Projects will appear here soon.
-            </p>
+            <p className="text-center text-muted">Projects will appear here soon.</p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((p) => (
                 <article
-                  key={p.slug}
+                  key={p.id}
                   className="group overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-white/25"
                 >
                   <div className="relative aspect-[4/3] bg-gradient-to-br from-card-hover via-card to-background">
-                    {p.image ? (
+                    {p.imageUrl ? (
                       <Image
-                        src={p.image}
+                        src={p.imageUrl}
                         alt={`${p.title} website preview`}
                         fill
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -43,9 +45,7 @@ export default function PortfolioPage() {
                       />
                     ) : (
                       <div className="flex h-full items-end p-5">
-                        <span className="text-3xl font-semibold text-white/15">
-                          {p.title}
-                        </span>
+                        <span className="text-3xl font-semibold text-white/15">{p.title}</span>
                       </div>
                     )}
                   </div>
@@ -53,11 +53,11 @@ export default function PortfolioPage() {
                     <div className="flex items-center justify-between gap-3">
                       <h2 className="text-lg font-medium">{p.title}</h2>
                       <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs text-muted">
-                        {p.type}
+                        {p.projectType}
                       </span>
                     </div>
-                    <p className="text-sm">{p.kind}</p>
-                    <p className="text-sm text-muted">{p.description}</p>
+                    {p.kind && <p className="text-sm">{p.kind}</p>}
+                    {p.description && <p className="text-sm text-muted">{p.description}</p>}
                   </div>
                 </article>
               ))}

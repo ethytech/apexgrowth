@@ -26,7 +26,15 @@ function iconFor(service: CatalogService): LucideIcon {
   return iconBySlug[service.id] ?? (service.category === "website" ? Code2 : Share2);
 }
 
-export function ServicesOverview({ services }: { services: CatalogService[] }) {
+export function ServicesOverview({
+  services,
+  title,
+  description,
+}: {
+  services: CatalogService[];
+  title: string;
+  description: string;
+}) {
   if (services.length === 0) return null;
 
   return (
@@ -34,8 +42,8 @@ export function ServicesOverview({ services }: { services: CatalogService[] }) {
       <Container className="flex flex-col gap-10">
         <SectionHeading
           badge="Our Services"
-          title="Everything You Need to Grow Online."
-          description="From content to code, we've got you covered."
+                    title={title}
+          description={description}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           {services.map((service) => {

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
+type Kind = "services" | "packages" | "portfolio" | "testimonials" | "faqs";
+
 export function ReorderButtons({
   ids,
   index,
@@ -13,7 +15,7 @@ export function ReorderButtons({
 }: {
   ids: string[];
   index: number;
-  kind: "services" | "packages";
+  kind: Kind;
   serviceId?: string;
 }) {
   const router = useRouter();
@@ -34,7 +36,9 @@ export function ReorderButtons({
     const { error: rpcError } =
       kind === "services"
         ? await supabase.rpc("reorder_services", { p_ids: next })
-        : await supabase.rpc("reorder_packages", { p_service: serviceId, p_ids: next });
+        : kind === "packages"
+          ? await supabase.rpc("reorder_packages", { p_service: serviceId, p_ids: next })
+          : await supabase.rpc("reorder_content", { p_table: kind, p_ids: next });
 
     setBusy(false);
 

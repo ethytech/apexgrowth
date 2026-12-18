@@ -141,7 +141,7 @@ export default async function ProjectsPage({
             {q || status ? "No projects match your filters." : "No projects yet."}
           </p>
           <p className="mt-1 text-sm text-muted">
-            Use "Create a project" above to add your first one.
+            Use &quot;Create a project&quot; above to add your first one.
           </p>
         </Card>
       ) : (

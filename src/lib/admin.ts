@@ -125,6 +125,27 @@ function paymentKindLabel(kind: string) {
   return "Payment";
 }
 
+function contentKind(kind: unknown) {
+  switch (String(kind)) {
+    case "portfolio":
+      return "Portfolio project";
+    case "testimonials":
+      return "Testimonial";
+    case "faqs":
+      return "FAQ";
+    case "expenses":
+      return "Expense";
+    case "clients":
+      return "Client";
+    case "inquiries":
+      return "Message";
+    case "settings":
+      return "Website text";
+    default:
+      return "Item";
+  }
+}
+
 export function describeActivity(
   action: string,
   entity: string | null,
@@ -146,7 +167,15 @@ export function describeActivity(
       return `${paymentKindLabel(String(d.kind))} of ${formatMoney(Number(d.amount))} recorded${entity ? ` for ${entity}` : ""}`;
     case "payment_deleted":
       return `${paymentKindLabel(String(d.kind))} of ${formatMoney(Number(d.amount))} removed${entity ? ` from ${entity}` : ""}`;
-        case "service_created":
+        case "content_created":
+      return `${contentKind(d.kind)} "${ref}" added`;
+    case "content_updated":
+      return d.kind === "settings"
+        ? `Website text "${ref.replace(/_/g, " ")}" updated`
+        : `${contentKind(d.kind)} "${ref}" updated`;
+    case "content_deleted":
+      return `${contentKind(d.kind)} "${ref}" deleted`;
+    case "service_created":
       return `Service "${ref}" created`;
     case "service_deleted":
       return `Service "${ref}" deleted`;

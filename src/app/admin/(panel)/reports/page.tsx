@@ -364,7 +364,7 @@ export default async function ReportsPage() {
           <p className="mt-3 text-xs text-muted">
             Leave both dates empty to export everything. Dates filter by the date received
             (bookings, clients), the date paid (payments) or the date spent (expenses). Exports
-            contain customers' personal details, so store them safely.
+            contain customers&apos; personal details, so store them safely.
           </p>
         </Card>
       </section>

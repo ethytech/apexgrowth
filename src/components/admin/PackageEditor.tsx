@@ -250,7 +250,7 @@ export function PackageEditor({
               className="mt-0.5 h-4 w-4 shrink-0 accent-white"
             />
             <span>
-              Show as a starting price (for example "$599+").
+              Show as a starting price (for example &quot;$599+&quot;).
               <span className="block text-xs text-muted">Use this when extras are quoted separately.</span>
             </span>
           </label>

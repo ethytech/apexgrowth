@@ -4,9 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
+  Activity,
   Briefcase,
   CalendarDays,
   ExternalLink,
+  FileText,
+  Images,
+  Inbox,
   Layers,
   LayoutDashboard,
   Menu,
@@ -27,22 +31,33 @@ const items = [
   { label: "Services", href: "/admin/services", icon: Layers },
   { label: "Finance", href: "/admin/finance", icon: Wallet },
   { label: "Reports", href: "/admin/reports", icon: TrendingUp },
+  { label: "Portfolio", href: "/admin/portfolio", icon: Images },
+  { label: "Content", href: "/admin/content", icon: FileText },
+  { label: "Inbox", href: "/admin/inbox", icon: Inbox },
+  { label: "Activity", href: "/admin/activity", icon: Activity },
 ];
 
 export function AdminShell({
   email,
   newBookings,
+  newInquiries,
   children,
 }: {
   email: string;
   newBookings: number;
+  newInquiries: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  const badges: Record<string, number> = {
+    "/admin/bookings": newBookings,
+    "/admin/inbox": newInquiries,
+  };
+
   const sidebar = (
-    <div className="flex h-full flex-col gap-6 p-4">
+    <div className="flex h-full flex-col gap-6 overflow-y-auto p-4">
       <div className="px-2 pt-2">
         <Logo />
       </div>
@@ -50,7 +65,7 @@ export function AdminShell({
       <nav aria-label="Admin" className="flex flex-col gap-1">
         {items.map(({ label, href, icon: Icon }) => {
           const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
-          const badge = href === "/admin/bookings" ? newBookings : 0;
+          const badge = badges[href] ?? 0;
           return (
             <Link
               key={href}
@@ -126,7 +141,7 @@ export function AdminShell({
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-border"
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-border"
             >
               <X className="h-4 w-4" />
             </button>

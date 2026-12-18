@@ -1,10 +1,13 @@
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { featuredProjects } from "@/data/home";
+import type { PortfolioItem } from "@/types/content";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-export function FeaturedProjects() {
+export function FeaturedProjects({ projects }: { projects: PortfolioItem[] }) {
+  if (projects.length === 0) return null;
+
   return (
     <section className="py-16 sm:py-24">
       <Container className="flex flex-col gap-10">
@@ -15,13 +18,27 @@ export function FeaturedProjects() {
           </Button>
         </div>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {featuredProjects.map((p) => (
+          {projects.map((p) => (
             <div
-              key={p.title}
+              key={p.id}
               className="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-card-hover via-card to-background p-4 transition-all duration-300 hover:-translate-y-1 hover:border-white/25"
             >
-              <p className="text-base font-semibold sm:text-lg">{p.title}</p>
-              <p className="text-xs text-muted">{p.kind}</p>
+              {p.imageUrl && (
+                <Image
+                  src={p.imageUrl}
+                  alt={`${p.title} preview`}
+                  fill
+                  sizes="(min-width: 1024px) 25vw, 50vw"
+                  className="object-cover opacity-70 transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+              <div className="relative">
+                <p className="text-base font-semibold sm:text-lg">{p.title}</p>
+                <p className="text-xs text-muted">
+                  {[p.kind, p.projectType].filter(Boolean).join(" · ")}
+                </p>
+              </div>
             </div>
           ))}
         </div>

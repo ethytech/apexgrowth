@@ -71,7 +71,7 @@ export function ServiceDangerZone({
         </div>
       ) : (
         <div className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger/10 p-4">
-          <p className="text-sm">Delete "{name}" permanently? This cannot be undone.</p>
+          <p className="text-sm">Delete &quot;{name}&quot; permanently? This cannot be undone.</p>
           <div className="flex gap-2">
             <Button
               size="sm"

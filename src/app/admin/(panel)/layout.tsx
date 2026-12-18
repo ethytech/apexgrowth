@@ -49,13 +49,23 @@ export default async function PanelLayout({
     );
   }
 
-  const { count } = await supabase
-    .from("bookings")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "new");
+  const [newBookings, newInquiries] = await Promise.all([
+    supabase
+      .from("bookings")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "new"),
+    supabase
+      .from("inquiries")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "new"),
+  ]);
 
   return (
-    <AdminShell email={user.email ?? ""} newBookings={count ?? 0}>
+    <AdminShell
+      email={user.email ?? ""}
+      newBookings={newBookings.count ?? 0}
+      newInquiries={newInquiries.count ?? 0}
+    >
       {children}
     </AdminShell>
   );

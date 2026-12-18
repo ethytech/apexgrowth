@@ -1,19 +1,28 @@
-import { processSteps } from "@/data/home";
+import type { TitleText } from "@/types/content";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-export function Process() {
+export function Process({
+  title,
+  description,
+  steps,
+}: {
+  title: string;
+  description: string;
+  steps: TitleText[];
+}) {
+  if (steps.length === 0) return null;
+
   return (
     <section className="py-16 sm:py-24">
       <Container className="flex flex-col gap-10">
-        <SectionHeading
-          badge="How It Works"
-          title="Your Success in 4 Simple Steps."
-          description="A smooth process from booking to results."
-        />
+        <SectionHeading badge="How It Works" title={title} description={description} />
         <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {processSteps.map((s, i) => (
-            <li key={s.title} className="flex items-start gap-4 rounded-2xl border border-border bg-card p-5">
+          {steps.map((s, i) => (
+            <li
+              key={s.title}
+              className="flex items-start gap-4 rounded-2xl border border-border bg-card p-5"
+            >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 text-sm font-medium">
                 {i + 1}
               </span>
