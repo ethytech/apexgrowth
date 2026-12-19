@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { usd } from "@/lib/format";
 import type { CatalogService } from "@/types/booking";
+import { Reveal } from "@/components/motion/Reveal";
+import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PlanCard } from "@/components/ui/PlanCard";
@@ -12,7 +14,9 @@ export function ServiceBlock({ service }: { service: CatalogService }) {
   return (
     <section id={service.id} className="scroll-mt-24 border-t border-border py-12 sm:py-16">
       <Container className="flex flex-col gap-8">
-        <SectionHeading title={service.name} description={service.summary || undefined} />
+        <Reveal>
+          <SectionHeading title={service.name} description={service.summary || undefined} />
+        </Reveal>
 
         {service.description && (
           <p className="max-w-3xl whitespace-pre-line text-sm text-muted">
@@ -37,30 +41,31 @@ export function ServiceBlock({ service }: { service: CatalogService }) {
             Packages for this service are coming soon.
           </Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {service.plans.map((plan) => (
-              <PlanCard
-                key={plan.id}
-                name={plan.name}
-                price={
-                  weekly
-                    ? usd(plan.weekly ?? 0)
-                    : `${usd(plan.oneTime ?? 0)}${plan.startsAt ? "+" : ""}`
-                }
-                unit={weekly ? "/week" : undefined}
-                note={
-                  weekly
-                    ? `or ${usd(plan.fourWeeks ?? 0)} for 4 weeks`
-                    : plan.startsAt
-                      ? "Starting price, one-time project"
-                      : "One-time project"
-                }
-                features={plan.features}
-                recommended={plan.recommended}
-                href={`/booking?service=${service.id}&plan=${plan.id}`}
-              />
+              <StaggerItem key={plan.id} className="h-full">
+                <PlanCard
+                  name={plan.name}
+                  price={
+                    weekly
+                      ? usd(plan.weekly ?? 0)
+                      : `${usd(plan.oneTime ?? 0)}${plan.startsAt ? "+" : ""}`
+                  }
+                  unit={weekly ? "/week" : undefined}
+                  note={
+                    weekly
+                      ? `or ${usd(plan.fourWeeks ?? 0)} for 4 weeks`
+                      : plan.startsAt
+                        ? "Starting price, one-time project"
+                        : "One-time project"
+                  }
+                  features={plan.features}
+                  recommended={plan.recommended}
+                  href={`/booking?service=${service.id}&plan=${plan.id}`}
+                />
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         )}
 
         {service.terms.length > 0 && (

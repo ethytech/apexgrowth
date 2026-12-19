@@ -51,3 +51,44 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-float { animation: none; }
 }
+/* ---------- Motion ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+.animate-fade-up { animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-page-in { animation: fade-in 0.25s ease-out both; }
+.animate-drift { animation: drift 22s ease-in-out infinite; will-change: transform; }
+.animate-sway { animation: sway 14s ease-in-out infinite; }
+
+/* lighter on phones */
+@media (max-width: 767px) {
+  .animate-drift { animation: none; will-change: auto; }
+}
+
+/* respect the "reduce motion" setting */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-page-in,
+  .animate-drift,
+  .animate-sway,
+  .animate-float {
+    animation: none !important;
+  }
+}

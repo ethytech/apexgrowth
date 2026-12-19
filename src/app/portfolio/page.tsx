@@ -34,14 +34,14 @@ export default async function PortfolioPage() {
                   key={p.id}
                   className="group overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-white/25"
                 >
-                  <div className="relative aspect-[4/3] bg-gradient-to-br from-card-hover via-card to-background">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-card-hover via-card to-background">
                     {p.imageUrl ? (
                       <Image
                         src={p.imageUrl}
                         alt={`${p.title} website preview`}
                         fill
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                     ) : (
                       <div className="flex h-full items-end p-5">

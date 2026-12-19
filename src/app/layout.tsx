@@ -4,6 +4,7 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SiteChrome } from "@/components/layout/SiteChrome";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { getSiteContent } from "@/lib/content";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -46,9 +47,14 @@ export default async function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className={`${geist.variable} antialiased`}>
-        <SiteChrome header={<Navbar />} footer={<Footer content={content} />}>
-          {children}
-        </SiteChrome>
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+        <MotionProvider>
+          <SiteChrome header={<Navbar />} footer={<Footer content={content} />}>
+            {children}
+          </SiteChrome>
+        </MotionProvider>
       </body>
     </html>
   );

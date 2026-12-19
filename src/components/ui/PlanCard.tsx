@@ -24,7 +24,7 @@ export function PlanCard({
   return (
     <div
       className={cn(
-        "relative flex flex-col gap-5 rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-1",
+        "relative flex h-full flex-col gap-5 rounded-2xl border p-6 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(255,255,255,0.18)]",
         recommended
           ? "border-white/40 bg-card-hover"
           : "border-border bg-card hover:border-white/25"
